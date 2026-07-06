@@ -1,29 +1,24 @@
 ﻿import { connect } from 'cloudflare:sockets';
-//说明：抛弃了ed配置，不要设置/?ed=2560，此版只支持ws传输协议，可单文件部署也可以多部署负载均衡，单文件部署支持snippets
-const Snippets部署 = false; //如果是Snippets部署，需要设置为true，否则false
-
-let 哎呀呀这是我的VL密钥 = "e5553ce4-695b-433a-aa42-99807d0501ac"; //建议更改为自己的标准化UUID
-
-let 启用反代功能 = true //选择是否启用反代功能【总开关】，false，true，现在你可以自由的选择是否启用反代功能了
-let 反代IP = 'ProxyIP.US.CMLiussss.net' //反代IP或域名，反代IP端口一般情况下不用填写，如果你非要用非标反代的话，可以填'ts.hpc.tw:443'这样
-
-let 启用SOCKS5反代 = false //如果启用此功能，原始反代将失效，很多S5不一定支持ipv6，启用则需禁用doh查询ipv6功能
-let 启用SOCKS5全局反代 = false //选择是否启用SOCKS5全局反代，启用后所有访问都是S5的落地【无论你客户端选什么节点】，访问路径是客户端--CF--SOCKS5，当然启用此功能后延迟=CF+SOCKS5，带宽取决于SOCKS5的带宽，不再享受CF高速和随时满带宽的待遇
+const Snippets部署 = false; 
+let 哎呀呀这是我的VL密钥 = "e5553ce4-695b-433a-aa42-99807d0501ac";
+let 启用反代功能 = true
+let 反代IP = 'ProxyIP.SG.CMLiussss.net'
+let 启用SOCKS5反代 = false
+let 启用SOCKS5全局反代 = false 
 let 我的SOCKS5账号 = [
   '@Enkelte_notif:@Notif_Chat@115.91.26.114:2470',
-] //格式'账号:密码@地址:端口'，示例admin:admin@127.0.0.1:443或admin:admin@[IPV6]:443，支持无账号密码示例@127.0.0.1:443
+]
 ////////////////////////////////////////////////////////////////////////动态负载配置//////////////////////////////////////////////////////////////////////
-let 启用动态负载 = true //个人自用模式，适合日常【单脚本部署】，优点是轻度使用【油管4K】worker几乎不会超时，缺点是带宽低以及所有依赖单线程的都废了【浏览器单线程下载拉起速度快还是可以很稳的】，适合看看油管TV刷刷手机啥的不错，这个模式只适合个人单应用场景，不适合测速玩和高频下载【照样超时】
-let 最大目标带宽 = 20 //单位M，允许的最大带宽【单线程理论值】，并发不受影响
-let 启用主动断开 = true //主动断开逻辑，可以降低长连接压力
-let 主动断开阈值 = 32 //单位M，表示单次请求最大传输多少M则主动断开连接
+let 启用动态负载 = true 
+let 最大目标带宽 = 20 
+let 启用主动断开 = true 
+let 主动断开阈值 = 128 
 //////////////////////////////////////////////////////////////////////////转发配置////////////////////////////////////////////////////////////////////////
-//以下是负载均衡worker的地址，可以包含本地，至少填2个以上，10-20个最佳，不需要绑自定义域，直接使用dev最快，请求数会指数级增长【同账号下的情况】，单文件部署的请留空地址
-let 转发地址 = ['ts15s2.pages.dev','ts15s3.pages.dev','ts15s4.pages.dev','ts15s5.pages.dev','ts15s6.pages.dev','ts15s7.pages.dev','ts15s8.pages.dev','ts15s9.pages.dev','ts15s10.pages.dev','ts15s11.pages.dev',];
+let 转发地址 = ['ts15s2.pages.dev','ts15s3.pages.dev','ts15s4.pages.dev','ts15s5.pages.dev','ts15s6.pages.dev','ts15s7.pages.dev','ts15s8.pages.dev','ts15s9.pages.dev','ts15s10.pages.dev','ts15s11.pages.dev','ts15s12.pages.dev','ts15s13.pages.dev','ts15s14.pages.dev','ts15s15.pages.dev','ts15s16.pages.dev',];
 //////////////////////////////////////////////////////////////////////////DOH配置/////////////////////////////////////////////////////////////////////////
-let 启用DNS预缓存 = true //没什么太大作用的功能，可以轻微提升连接建立速度，客观上感受就是轻微提升响应速度
-let 优先查询IPV6 = true //启用则优先查询并使用IPV6连接，大部分情况下v6的查询和连接建立速度要快于v4很多，有些反代可能不支持IPV6
-let 严格TTL缓存 = false //缓存可以维持几分钟甚至几小时左右，如果启用则严格按照TTL时间进行缓存，关闭可减少频繁查询的次数，提升速度，个人视使用环境选择
+let 启用DNS预缓存 = true 
+let 优先查询IPV6 = true 
+let 严格TTL缓存 = false 
 //////////////////////////////////////////////////////////////////////////主要架构////////////////////////////////////////////////////////////////////////
 globalThis.分发调控 ??= 0;
 globalThis.DNS缓存 ??= new Map();
@@ -77,7 +72,7 @@ export default {
       WS接口.accept();
       WS接口.binaryType = "arraybuffer";
       处理数据(WS接口);
-      return new Response(null, { status: 101, webSocket: 客户端 }); //一切准备就绪后，回复客户端WS连接升级成功
+      return new Response(null, { status: 101, webSocket: 客户端 }); 
     } else {
       return new Response('Hello World!', { status: 200 });
     }
@@ -213,7 +208,7 @@ async function 解析首包数据(二进制数据) {
       地址长度 = 16;
       const ipv6 = [];
       const 读取IPV6地址 = new DataView(二进制数据.buffer, 地址信息索引, 16);
-      for (let i = 0; i < 8; i++) ipv6.push(读取IPV6地址.getUint16(i * 2).toString(16).padStart(4, '0')); //修复了v6地址完全展开，方便s5可直接调用
+      for (let i = 0; i < 8; i++) ipv6.push(读取IPV6地址.getUint16(i * 2).toString(16).padStart(4, '0')); 
       访问地址 = ipv6.join(':');
       break;
     default:
